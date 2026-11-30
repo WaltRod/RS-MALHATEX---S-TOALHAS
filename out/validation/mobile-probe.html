@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Layout probe</title>
+    <style>
+      html, body { margin: 0; background: #fff; }
+      iframe { display: block; width: 390px; height: 320px; border: 0; }
+      pre { width: 760px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    </style>
+  </head>
+  <body>
+    <iframe id="page" src="/"></iframe>
+    <pre id="metrics">loading</pre>
+    <script>
+      document.getElementById('page').addEventListener('load', (event) => {
+        const win = event.currentTarget.contentWindow;
+        const doc = event.currentTarget.contentDocument.documentElement;
+        const offenders = [...event.currentTarget.contentDocument.querySelectorAll('*')]
+          .map((element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+              element: `${element.tagName.toLowerCase()}.${element.className || ''}`,
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+              scrollWidth: element.scrollWidth
+            };
+          })
+          .filter(({ left, right, width }) => left < 0 || right > 390 || width > 390)
+          .sort((a, b) => b.right - a.right)
+          .slice(0, 20);
+
+        document.getElementById('metrics').textContent = JSON.stringify({
+          innerWidth: win.innerWidth,
+          clientWidth: doc.clientWidth,
+          scrollWidth: doc.scrollWidth,
+          bodyScrollWidth: event.currentTarget.contentDocument.body.scrollWidth,
+          offenders
+        }, null, 2);
+      });
+    </script>
+  </body>
+</html>
